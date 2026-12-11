@@ -112,11 +112,11 @@
                         <div class="flex justify-between items-center mb-2">
                             <label for="divisionsInput" class="text-sm font-semibold">グリッド分割数</label>
                             <div class="flex items-center gap-1.5">
-                                <input id="divisionsInput" type="number" min="1" max="32" value="8" class="w-16 text-center font-mono-code text-sm font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-rose-500">
-                                <span id="divisionsLabel" class="text-xs font-mono-code text-slate-500">× 8</span>
+                                <input id="divisionsInput" type="number" min="1" max="32" value="16" class="w-16 text-center font-mono-code text-sm font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <span id="divisionsLabel" class="text-xs font-mono-code text-slate-500">× 16</span>
                             </div>
                         </div>
-                        <input id="divisionsSlider" type="range" min="1" max="20" value="8" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                        <input id="divisionsSlider" type="range" min="1" max="20" value="16" class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer">
                     </div>
 
                     <hr class="border-slate-100 dark:border-slate-800">
@@ -154,11 +154,7 @@
                                     <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">例: <code class="font-mono-code text-rose-600 dark:text-rose-400">(-w * 0.5, -w * 0.5)</code></div>
                                     <div id="ratioVarContainer" class="mt-2.5 pt-2.5 border-t border-rose-500/10 flex items-center justify-between gap-2">
                                         <label for="ratioVarInput" class="text-xs text-slate-600 dark:text-slate-300 shrink-0">基準変数名:</label>
-                                        <div class="flex items-center gap-1">
-                                            <input id="ratioVarInput" type="text" value="w" placeholder="w" class="w-20 px-2 py-1 text-xs font-mono-code font-bold rounded-lg bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
-                                            <button type="button" class="var-preset-btn px-1.5 py-1 text-[11px] font-mono-code rounded bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-rose-500 border border-slate-200 dark:border-slate-700" data-var="w">w</button>
-                                            <button type="button" class="var-preset-btn px-1.5 py-1 text-[11px] font-mono-code rounded bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-rose-500 border border-slate-200 dark:border-slate-700" data-var="width">width</button>
-                                        </div>
+                                        <input id="ratioVarInput" type="text" value="w" placeholder="w" class="w-24 px-2.5 py-1 text-xs font-mono-code font-bold rounded-lg bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
                                     </div>
                                 </div>
                             </label>
@@ -196,6 +192,31 @@
                             </label>
                         </div>
                     </div>
+                </section>
+
+                <!-- 選択図形のプロパティ数値編集パネル -->
+                <section id="inspectorSection" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-amber-500/40 dark:border-amber-500/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            選択図形の数値編集
+                        </h2>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="inspectorLockRatioBtn" title="幅と高さの比率固定を切り替え" class="text-[11px] font-medium px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-500/50 transition flex items-center gap-1">
+                                <svg id="inspectorLockIcon" class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+                                </svg>
+                                <span id="inspectorLockLabel">比率固定</span>
+                            </button>
+                            <span id="inspectorTypeBadge" class="text-[11px] font-mono-code font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">rect()</span>
+                        </div>
+                    </div>
+                    <p id="inspectorUnitHint" class="text-[11px] text-slate-500 dark:text-slate-400">
+                        現在のモード（比率 / 原点）の数値で直接編集できます
+                    </p>
+                    <div id="inspectorFields" class="grid grid-cols-2 gap-3"></div>
                 </section>
             </div>
 
@@ -322,7 +343,7 @@
         (() => {
             // --- アプリケーション状態 ---
             const state = {
-                divisions: 8,          // グリッド分割数 (N x N)
+                divisions: 16,         // グリッド分割数 (N x N)
                 origin: 'center',      // 'center' | 'topLeft'
                 mode: 'ratio',         // 'ratio' | 'unit'
                 ratioVar: 'w',         // 'w' | 'width' | 'size'
@@ -338,11 +359,17 @@
                 hoveredPoint: null,    // 現在スナップ中の点 { gx, gy, px, py }
                 pinnedPoints: [],      // クリックして保存した座標リスト [{ gx, gy }, ...]
                 shapes: [],            // 作成した図形リスト [{ type, ... }, ...]
-                selectedShapeIndex: null, // 選択中の図形インデックス
-                editAction: null,      // 'move' | 'handle' | null
+                selectedShapeIndex: null, // 単一選択中の図形インデックス（数値編集用）
+                selectedShapeIndices: [], // 複数選択中の図形インデックス配列
+                marqueeRect: null,     // 範囲選択ドラッグ矩形 { x1, y1, x2, y2 } (px)
+                editAction: null,      // 'move' | 'handle' | 'marquee' | null
                 editHandleInfo: null,  // ドラッグ中のハンドル情報
                 editInitialShape: null,// 編集開始時の図形コピー
+                editInitialShapes: null,// 複数移動開始時の図形コピー配列 [{ index, shape }]
                 editStartGrid: null,   // 編集開始時のグリッド座標
+                lockAspectRatio: false,// インスペクター・リサイズ時の縦横比固定フラグ
+                clipboardShapes: [],   // 内部図形クリップボード（Cmd+C / X / V用）
+                pasteCount: 0,         // 連続貼り付け時のオフセット回数
                 undoStack: []          // Undo用スナップショット履歴
             };
 
@@ -364,12 +391,19 @@
             const modeUnitCard = document.getElementById('modeUnitCard');
             const ratioVarContainer = document.getElementById('ratioVarContainer');
             const ratioVarInput = document.getElementById('ratioVarInput');
-            const varPresetBtns = document.querySelectorAll('.var-preset-btn');
             const snapToGridToggle = document.getElementById('snapToGridToggle');
             const snapBadgeBtn = document.getElementById('snapBadgeBtn');
             const snapBadgeDot = document.getElementById('snapBadgeDot');
             const snapBadgeText = document.getElementById('snapBadgeText');
             const showAllDotsToggle = document.getElementById('showAllDotsToggle');
+
+            const inspectorSection = document.getElementById('inspectorSection');
+            const inspectorLockRatioBtn = document.getElementById('inspectorLockRatioBtn');
+            const inspectorLockIcon = document.getElementById('inspectorLockIcon');
+            const inspectorLockLabel = document.getElementById('inspectorLockLabel');
+            const inspectorTypeBadge = document.getElementById('inspectorTypeBadge');
+            const inspectorUnitHint = document.getElementById('inspectorUnitHint');
+            const inspectorFields = document.getElementById('inspectorFields');
 
             const toolBtns = document.querySelectorAll('.tool-btn');
             const arcActionBar = document.getElementById('arcActionBar');
@@ -400,7 +434,8 @@
                     shapes: JSON.parse(JSON.stringify(state.shapes)),
                     currentShapeVertices: JSON.parse(JSON.stringify(state.currentShapeVertices)),
                     pendingLineStart: state.pendingLineStart ? { ...state.pendingLineStart } : null,
-                    selectedShapeIndex: state.selectedShapeIndex
+                    selectedShapeIndex: state.selectedShapeIndex,
+                    selectedShapeIndices: [...state.selectedShapeIndices]
                 });
                 if (state.undoStack.length > 50) {
                     state.undoStack.shift();
@@ -416,8 +451,10 @@
                 state.currentShapeVertices = prev.currentShapeVertices;
                 state.pendingLineStart = prev.pendingLineStart;
                 state.selectedShapeIndex = prev.selectedShapeIndex;
+                state.selectedShapeIndices = prev.selectedShapeIndices || [];
                 state.isDragging = false;
                 state.editAction = null;
+                state.marqueeRect = null;
                 updateDisplays();
                 showToast('', '1つ前の状態に戻しました');
             }
@@ -627,6 +664,38 @@
                 return false;
             }
 
+            function getShapePixelBounds(shape, PADDING, cellSize) {
+                if (shape.type === 'beginShape') {
+                    const xs = shape.vertices.map(v => PADDING + v.gx * cellSize);
+                    const ys = shape.vertices.map(v => PADDING + v.gy * cellSize);
+                    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+                } else if (shape.type === 'bezier') {
+                    const xs = shape.anchors.flatMap(a => [a.x, a.inX, a.outX]).map(x => PADDING + x * cellSize);
+                    const ys = shape.anchors.flatMap(a => [a.y, a.inY, a.outY]).map(y => PADDING + y * cellSize);
+                    return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+                } else {
+                    const x1 = PADDING + shape.x1 * cellSize;
+                    const y1 = PADDING + shape.y1 * cellSize;
+                    const x2 = PADDING + shape.x2 * cellSize;
+                    const y2 = PADDING + shape.y2 * cellSize;
+                    return {
+                        minX: Math.min(x1, x2),
+                        maxX: Math.max(x1, x2),
+                        minY: Math.min(y1, y2),
+                        maxY: Math.max(y1, y2)
+                    };
+                }
+            }
+
+            function isShapeInMarquee(shape, marquee, PADDING, cellSize) {
+                const mMinX = Math.min(marquee.x1, marquee.x2);
+                const mMaxX = Math.max(marquee.x1, marquee.x2);
+                const mMinY = Math.min(marquee.y1, marquee.y2);
+                const mMaxY = Math.max(marquee.y1, marquee.y2);
+                const b = getShapePixelBounds(shape, PADDING, cellSize);
+                return !(b.maxX < mMinX || b.minX > mMaxX || b.maxY < mMinY || b.minY > mMaxY);
+            }
+
             // --- 座標フォーマット＆計算ロジック ---
             function formatNumber(num) {
                 if (Math.abs(num) < 1e-9) return '0';
@@ -710,7 +779,8 @@
                         const c = calculateCoordinate(v.gx, v.gy);
                         lines.push(`  vertex(${c.xStr}, ${c.yStr});`);
                     });
-                    lines.push(shape.vertices.length >= 3 ? 'endShape(CLOSE);' : 'endShape();');
+                    const isClosed = shape.closed !== undefined ? shape.closed : shape.vertices.length >= 3;
+                    lines.push(isClosed ? 'endShape(CLOSE);' : 'endShape();');
                     return lines.join('\n');
                 }
 
@@ -913,6 +983,7 @@
                             ctx.restore();
                             return;
                         }
+                        const isClosed = shape.closed !== undefined ? shape.closed : shape.vertices.length >= 3;
                         ctx.beginPath();
                         shape.vertices.forEach((v, idx) => {
                             const vx = PADDING + v.gx * cellSize;
@@ -920,7 +991,7 @@
                             if (idx === 0) ctx.moveTo(vx, vy);
                             else ctx.lineTo(vx, vy);
                         });
-                        if (!isPreview && shape.vertices.length >= 3) {
+                        if (!isPreview && isClosed && shape.vertices.length >= 3) {
                             ctx.closePath();
                             ctx.fill();
                         } else if (isPreview && shape.vertices.length >= 3) {
@@ -1231,12 +1302,49 @@
 
                 // 確定済みの図形を描画
                 state.shapes.forEach((shape, idx) => {
-                    const isSelected = ((state.activeTool === 'select' || state.activeTool === 'node') && state.selectedShapeIndex === idx);
+                    const isSelected = ((state.activeTool === 'select' || state.activeTool === 'node') &&
+                        (state.selectedShapeIndex === idx || state.selectedShapeIndices.includes(idx)));
                     renderShapeOnCanvas(shape, false, isSelected);
                 });
 
-                // 選択中図形のリサイズ・頂点ハンドル描画
-                if ((state.activeTool === 'select' || state.activeTool === 'node') && state.selectedShapeIndex !== null && state.shapes[state.selectedShapeIndex]) {
+                // 範囲選択（マーキー）矩形の描画
+                if (state.activeTool === 'select' && state.marqueeRect) {
+                    const mx = Math.min(state.marqueeRect.x1, state.marqueeRect.x2);
+                    const my = Math.min(state.marqueeRect.y1, state.marqueeRect.y2);
+                    const mw = Math.abs(state.marqueeRect.x2 - state.marqueeRect.x1);
+                    const mh = Math.abs(state.marqueeRect.y2 - state.marqueeRect.y1);
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 3]);
+                    ctx.fillRect(mx, my, mw, mh);
+                    ctx.strokeRect(mx, my, mw, mh);
+                    ctx.restore();
+                }
+
+                // 複数選択時の全体バウンディング枠描画
+                if (state.activeTool === 'select' && state.selectedShapeIndices.length > 1) {
+                    const boundsList = state.selectedShapeIndices
+                        .map(i => state.shapes[i])
+                        .filter(Boolean)
+                        .map(s => getShapePixelBounds(s, PADDING, cellSize));
+                    if (boundsList.length > 1) {
+                        const minX = Math.min(...boundsList.map(b => b.minX)) - 4;
+                        const maxX = Math.max(...boundsList.map(b => b.maxX)) + 4;
+                        const minY = Math.min(...boundsList.map(b => b.minY)) - 4;
+                        const maxY = Math.max(...boundsList.map(b => b.maxY)) + 4;
+                        ctx.save();
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.lineWidth = 1.2;
+                        ctx.setLineDash([4, 3]);
+                        ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+                        ctx.restore();
+                    }
+                }
+
+                // 選択中図形（単一選択時）のリサイズ・頂点ハンドル描画
+                if ((state.activeTool === 'select' || state.activeTool === 'node') && state.selectedShapeIndices.length <= 1 && state.selectedShapeIndex !== null && state.shapes[state.selectedShapeIndex]) {
                     const selShape = state.shapes[state.selectedShapeIndex];
                     const handles = getShapeHandles(selShape);
 
@@ -1501,9 +1609,10 @@
                         shapeVertexStatus.textContent = cnt === 0
                             ? 'グリッド上の頂点をクリックしてつないでください'
                             : `頂点をつなぎ中 (${cnt}点) — 始点クリックまたは「完了」で確定`;
-                        finishOpenShapeBtn.classList.add('hidden');
-                        finishShapeBtn.textContent = '完了してリストに追加';
-                        finishShapeBtn.disabled = cnt < 2;
+                        finishOpenShapeBtn.classList.remove('hidden');
+                        finishOpenShapeBtn.disabled = cnt < 2;
+                        finishShapeBtn.textContent = '閉じて完了';
+                        finishShapeBtn.disabled = cnt < 3;
                     }
                     undoVertexBtn.disabled = cnt === 0;
                 } else {
@@ -1511,8 +1620,274 @@
                 }
 
                 renderHistory();
+                renderInspector();
                 updateUndoButton();
                 drawGrid();
+            }
+
+            // --- 選択図形の数値インスペクター描画＆編集 ---
+            function toDisplayVal(gridCoord, isDimension = false) {
+                const N = state.divisions;
+                let u = gridCoord;
+                if (!isDimension && state.origin === 'center') {
+                    u = gridCoord - N / 2;
+                }
+                const val = state.mode === 'unit' ? u : u / N;
+                return Number(val.toFixed(4));
+            }
+
+            function fromDisplayVal(dispVal, isDimension = false) {
+                const N = state.divisions;
+                const u = state.mode === 'unit' ? dispVal : dispVal * N;
+                if (!isDimension && state.origin === 'center') {
+                    return u + N / 2;
+                }
+                return u;
+            }
+
+            function renderInspector() {
+                // 入力中のフォーカスが飛ばないよう、アクティブなインスペクター入力欄がある場合はスキップ
+                if (inspectorFields.contains(document.activeElement)) return;
+
+                if (state.selectedShapeIndices.length > 1 || state.selectedShapeIndex === null || !state.shapes[state.selectedShapeIndex]) {
+                    inspectorSection.classList.add('hidden');
+                    return;
+                }
+
+                const shape = state.shapes[state.selectedShapeIndex];
+                inspectorSection.classList.remove('hidden');
+                inspectorTypeBadge.textContent = `${shape.type}()`;
+
+                // line以外は比率固定ボタンを表示
+                if (shape.type === 'line') {
+                    inspectorLockRatioBtn.classList.add('hidden');
+                } else {
+                    inspectorLockRatioBtn.classList.remove('hidden');
+                    if (state.lockAspectRatio) {
+                        inspectorLockRatioBtn.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-lg border border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300 transition flex items-center gap-1';
+                        inspectorLockIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>';
+                    } else {
+                        inspectorLockRatioBtn.className = 'text-[11px] font-medium px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-500/50 transition flex items-center gap-1';
+                        inspectorLockIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"></path>';
+                    }
+                }
+
+                const unitLabel = state.mode === 'unit' ? 'マス単位' : `${state.ratioVar} 比率`;
+                const originLabel = state.origin === 'center' ? '中心原点' : '左上原点';
+                inspectorUnitHint.textContent = `表示単位: ${unitLabel}（${originLabel}）`;
+
+                const stepVal = state.mode === 'unit' ? '0.1' : '0.005';
+                let fields = [];
+
+                if (shape.type === 'rect' || shape.type === 'ellipse' || shape.type === 'arc') {
+                    const cxGrid = (shape.x1 + shape.x2) / 2;
+                    const cyGrid = (shape.y1 + shape.y2) / 2;
+                    const wGrid = Math.abs(shape.x2 - shape.x1);
+                    const hGrid = Math.abs(shape.y2 - shape.y1);
+                    fields = [
+                        { key: 'cx', label: '中心 X (cx)', val: toDisplayVal(cxGrid, false) },
+                        { key: 'cy', label: '中心 Y (cy)', val: toDisplayVal(cyGrid, false) },
+                        { key: 'w', label: '幅 (w)', val: toDisplayVal(wGrid, true), min: 0 },
+                        { key: 'h', label: '高さ (h)', val: toDisplayVal(hGrid, true), min: 0 }
+                    ];
+                } else if (shape.type === 'line') {
+                    fields = [
+                        { key: 'x1', label: '始点 X1', val: toDisplayVal(shape.x1, false) },
+                        { key: 'y1', label: '始点 Y1', val: toDisplayVal(shape.y1, false) },
+                        { key: 'x2', label: '終点 X2', val: toDisplayVal(shape.x2, false) },
+                        { key: 'y2', label: '終点 Y2', val: toDisplayVal(shape.y2, false) }
+                    ];
+                } else if (shape.type === 'beginShape' || shape.type === 'bezier') {
+                    const pts = shape.type === 'beginShape'
+                        ? shape.vertices.map(v => ({ x: v.gx, y: v.gy }))
+                        : shape.anchors.map(a => ({ x: a.x, y: a.y }));
+                    const minX = Math.min(...pts.map(p => p.x));
+                    const maxX = Math.max(...pts.map(p => p.x));
+                    const minY = Math.min(...pts.map(p => p.y));
+                    const maxY = Math.max(...pts.map(p => p.y));
+                    fields = [
+                        { key: 'bx', label: '左上 X', val: toDisplayVal(minX, false) },
+                        { key: 'by', label: '左上 Y', val: toDisplayVal(minY, false) },
+                        { key: 'bw', label: '全体の幅 (w)', val: toDisplayVal(maxX - minX, true), min: 0 },
+                        { key: 'bh', label: '全体の高さ (h)', val: toDisplayVal(maxY - minY, true), min: 0 }
+                    ];
+                }
+
+                const isCloseable = shape.type === 'beginShape' || shape.type === 'bezier';
+                const currentClosed = shape.type === 'beginShape'
+                    ? (shape.closed !== undefined ? shape.closed : shape.vertices.length >= 3)
+                    : !!shape.closed;
+
+                inspectorFields.innerHTML = fields.map(f => `
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-1">${f.label}</label>
+                        <input type="number" step="${stepVal}" ${f.min !== undefined ? `min="${f.min}"` : ''} data-field="${f.key}" value="${f.val}"
+                            class="inspector-input w-full px-2.5 py-1.5 font-mono-code text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                `).join('') + (isCloseable ? `
+                    <div class="col-span-2 pt-2 mt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-medium text-slate-700 dark:text-slate-200 block">パスを閉じる (CLOSE)</span>
+                            <span class="text-[10px] font-mono-code text-slate-400">${currentClosed ? 'endShape(CLOSE);' : 'endShape();'}</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="inspectorCloseToggle" ${currentClosed ? 'checked' : ''} class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-amber-500"></div>
+                        </label>
+                    </div>
+                ` : '');
+
+                const closeToggle = document.getElementById('inspectorCloseToggle');
+                if (closeToggle) {
+                    closeToggle.addEventListener('change', (e) => {
+                        saveUndoSnapshot();
+                        const s = state.shapes[state.selectedShapeIndex];
+                        if (!s) return;
+                        s.closed = e.target.checked;
+                        updateDisplays();
+                    });
+                }
+
+                let snapshotTaken = false;
+                let baseAspectRatio = 1;
+                inspectorFields.querySelectorAll('.inspector-input').forEach(input => {
+                    input.addEventListener('focus', () => {
+                        snapshotTaken = false;
+                        const s = state.shapes[state.selectedShapeIndex];
+                        if (!s) return;
+                        if (s.type === 'rect' || s.type === 'ellipse' || s.type === 'arc') {
+                            const w = Math.abs(s.x2 - s.x1);
+                            const h = Math.abs(s.y2 - s.y1);
+                            baseAspectRatio = (w > 0 && h > 0) ? (w / h) : 1;
+                        } else if (s.type === 'beginShape' || s.type === 'bezier') {
+                            const pts = s.type === 'beginShape'
+                                ? s.vertices.map(v => ({ x: v.gx, y: v.gy }))
+                                : s.anchors.map(a => ({ x: a.x, y: a.y }));
+                            const w = Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x));
+                            const h = Math.max(...pts.map(p => p.y)) - Math.min(...pts.map(p => p.y));
+                            baseAspectRatio = (w > 0 && h > 0) ? (w / h) : 1;
+                        }
+                    });
+                    input.addEventListener('input', (e) => {
+                        const raw = parseFloat(e.target.value);
+                        if (Number.isNaN(raw)) return;
+
+                        if (!snapshotTaken) {
+                            saveUndoSnapshot();
+                            snapshotTaken = true;
+                        }
+
+                        const field = e.target.dataset.field;
+                        const s = state.shapes[state.selectedShapeIndex];
+                        if (!s) return;
+
+                        if (s.type === 'rect' || s.type === 'ellipse' || s.type === 'arc') {
+                            let cx = (s.x1 + s.x2) / 2;
+                            let cy = (s.y1 + s.y2) / 2;
+                            let w = Math.abs(s.x2 - s.x1);
+                            let h = Math.abs(s.y2 - s.y1);
+
+                            if (field === 'cx') cx = fromDisplayVal(raw, false);
+                            else if (field === 'cy') cy = fromDisplayVal(raw, false);
+                            else if (field === 'w') {
+                                w = Math.max(0, fromDisplayVal(raw, true));
+                                if (state.lockAspectRatio) {
+                                    h = w / baseAspectRatio;
+                                    const hInput = inspectorFields.querySelector('[data-field="h"]');
+                                    if (hInput) hInput.value = toDisplayVal(h, true);
+                                }
+                            } else if (field === 'h') {
+                                h = Math.max(0, fromDisplayVal(raw, true));
+                                if (state.lockAspectRatio) {
+                                    w = h * baseAspectRatio;
+                                    const wInput = inspectorFields.querySelector('[data-field="w"]');
+                                    if (wInput) wInput.value = toDisplayVal(w, true);
+                                }
+                            }
+
+                            s.x1 = Number((cx - w / 2).toFixed(4));
+                            s.x2 = Number((cx + w / 2).toFixed(4));
+                            s.y1 = Number((cy - h / 2).toFixed(4));
+                            s.y2 = Number((cy + h / 2).toFixed(4));
+                        } else if (s.type === 'line') {
+                            if (field === 'x1') s.x1 = Number(fromDisplayVal(raw, false).toFixed(4));
+                            else if (field === 'y1') s.y1 = Number(fromDisplayVal(raw, false).toFixed(4));
+                            else if (field === 'x2') s.x2 = Number(fromDisplayVal(raw, false).toFixed(4));
+                            else if (field === 'y2') s.y2 = Number(fromDisplayVal(raw, false).toFixed(4));
+                        } else if (s.type === 'beginShape' || s.type === 'bezier') {
+                            const pts = s.type === 'beginShape'
+                                ? s.vertices.map(v => ({ x: v.gx, y: v.gy }))
+                                : s.anchors.map(a => ({ x: a.x, y: a.y }));
+                            const minX = Math.min(...pts.map(p => p.x));
+                            const maxX = Math.max(...pts.map(p => p.x));
+                            const minY = Math.min(...pts.map(p => p.y));
+                            const maxY = Math.max(...pts.map(p => p.y));
+                            const oldW = maxX - minX;
+                            const oldH = maxY - minY;
+
+                            if (field === 'bx') {
+                                const dx = fromDisplayVal(raw, false) - minX;
+                                if (s.type === 'beginShape') s.vertices.forEach(v => v.gx = Number((v.gx + dx).toFixed(4)));
+                                else s.anchors.forEach(a => { a.x += dx; a.inX += dx; a.outX += dx; });
+                            } else if (field === 'by') {
+                                const dy = fromDisplayVal(raw, false) - minY;
+                                if (s.type === 'beginShape') s.vertices.forEach(v => v.gy = Number((v.gy + dy).toFixed(4)));
+                                else s.anchors.forEach(a => { a.y += dy; a.inY += dy; a.outY += dy; });
+                            } else if (field === 'bw' && oldW > 0) {
+                                const newW = Math.max(0, fromDisplayVal(raw, true));
+                                const scaleX = newW / oldW;
+                                const newH = state.lockAspectRatio ? (newW / baseAspectRatio) : oldH;
+                                const scaleY = (state.lockAspectRatio && oldH > 0) ? (newH / oldH) : 1;
+                                if (state.lockAspectRatio) {
+                                    const bhInput = inspectorFields.querySelector('[data-field="bh"]');
+                                    if (bhInput) bhInput.value = toDisplayVal(newH, true);
+                                }
+                                if (s.type === 'beginShape') {
+                                    s.vertices.forEach(v => {
+                                        v.gx = Number((minX + (v.gx - minX) * scaleX).toFixed(4));
+                                        v.gy = Number((minY + (v.gy - minY) * scaleY).toFixed(4));
+                                    });
+                                } else {
+                                    s.anchors.forEach(a => {
+                                        a.x = minX + (a.x - minX) * scaleX;
+                                        a.inX = minX + (a.inX - minX) * scaleX;
+                                        a.outX = minX + (a.outX - minX) * scaleX;
+                                        a.y = minY + (a.y - minY) * scaleY;
+                                        a.inY = minY + (a.inY - minY) * scaleY;
+                                        a.outY = minY + (a.outY - minY) * scaleY;
+                                    });
+                                }
+                            } else if (field === 'bh' && oldH > 0) {
+                                const newH = Math.max(0, fromDisplayVal(raw, true));
+                                const scaleY = newH / oldH;
+                                const newW = state.lockAspectRatio ? (newH * baseAspectRatio) : oldW;
+                                const scaleX = (state.lockAspectRatio && oldW > 0) ? (newW / oldW) : 1;
+                                if (state.lockAspectRatio) {
+                                    const bwInput = inspectorFields.querySelector('[data-field="bw"]');
+                                    if (bwInput) bwInput.value = toDisplayVal(newW, true);
+                                }
+                                if (s.type === 'beginShape') {
+                                    s.vertices.forEach(v => {
+                                        v.gx = Number((minX + (v.gx - minX) * scaleX).toFixed(4));
+                                        v.gy = Number((minY + (v.gy - minY) * scaleY).toFixed(4));
+                                    });
+                                } else {
+                                    s.anchors.forEach(a => {
+                                        a.x = minX + (a.x - minX) * scaleX;
+                                        a.inX = minX + (a.inX - minX) * scaleX;
+                                        a.outX = minX + (a.outX - minX) * scaleX;
+                                        a.y = minY + (a.y - minY) * scaleY;
+                                        a.inY = minY + (a.inY - minY) * scaleY;
+                                        a.outY = minY + (a.outY - minY) * scaleY;
+                                    });
+                                }
+                            }
+                        }
+
+                        renderHistory();
+                        drawGrid();
+                    });
+                });
             }
 
             function renderHistory() {
@@ -1532,7 +1907,8 @@
                 // 1. 図形コード一覧の描画（クリックで即コピー）
                 state.shapes.forEach((shape, idx) => {
                     const code = generateShapeCode(shape);
-                    const isSelected = ((state.activeTool === 'select' || state.activeTool === 'node') && state.selectedShapeIndex === idx);
+                    const isSelected = ((state.activeTool === 'select' || state.activeTool === 'node') &&
+                        (state.selectedShapeIndex === idx || state.selectedShapeIndices.includes(idx)));
                     const chip = document.createElement('div');
                     chip.title = 'クリックしてコードをコピー';
                     chip.className = `group inline-flex items-start gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
@@ -1557,6 +1933,7 @@
                     chip.addEventListener('click', (e) => {
                         if (e.target.closest('.remove-shape-btn')) return;
                         state.selectedShapeIndex = idx;
+                        state.selectedShapeIndices = [idx];
                         copyToClipboard(code, `${shape.type}() のコードをコピーしました`);
                         updateDisplays();
                     });
@@ -1566,6 +1943,9 @@
                         state.shapes.splice(idx, 1);
                         if (state.selectedShapeIndex === idx) state.selectedShapeIndex = null;
                         else if (state.selectedShapeIndex > idx) state.selectedShapeIndex--;
+                        state.selectedShapeIndices = state.selectedShapeIndices
+                            .filter(i => i !== idx)
+                            .map(i => (i > idx ? i - 1 : i));
                         updateDisplays();
                     });
                     historyList.appendChild(chip);
@@ -1644,6 +2024,8 @@
                 state.currentShapeVertices = [];
                 state.pendingLineStart = null;
                 state.selectedShapeIndex = null;
+                state.selectedShapeIndices = [];
+                state.marqueeRect = null;
                 state.undoStack = [];
                 state.hoveredPoint = null;
                 floatingTooltip.classList.add('hidden');
@@ -1689,14 +2071,6 @@
                 updateDisplays();
             });
 
-            varPresetBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.ratioVar = btn.dataset.var;
-                    ratioVarInput.value = state.ratioVar;
-                    updateDisplays();
-                });
-            });
-
             snapToGridToggle.addEventListener('change', (e) => {
                 setSnapToGrid(e.target.checked);
             });
@@ -1708,6 +2082,11 @@
             showAllDotsToggle.addEventListener('change', (e) => {
                 state.showAllDots = e.target.checked;
                 drawGrid();
+            });
+
+            inspectorLockRatioBtn.addEventListener('click', () => {
+                state.lockAspectRatio = !state.lockAspectRatio;
+                renderInspector();
             });
 
             // 1つ戻るボタン & ショートカット (Cmd+Z / Ctrl+Z / Delete)
@@ -1722,16 +2101,116 @@
             });
 
             window.addEventListener('keydown', (e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
-                    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+                const isMod = e.metaKey || e.ctrlKey;
+                const key = e.key.toLowerCase();
+
+                if (isMod && key === 'z' && !e.shiftKey) {
                     e.preventDefault();
                     performUndo();
-                } else if ((e.key === 'Delete' || e.key === 'Backspace') && state.activeTool === 'select' && state.selectedShapeIndex !== null) {
-                    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+                    return;
+                }
+
+                // 移動ツール選択時の コピー (Cmd/Ctrl + C) ・ 切り取り (Cmd/Ctrl + X)
+                if (isMod && (key === 'c' || key === 'x') && state.activeTool === 'select') {
+                    const targetIndices = state.selectedShapeIndices.length > 0
+                        ? [...state.selectedShapeIndices].sort((a, b) => a - b)
+                        : (state.selectedShapeIndex !== null ? [state.selectedShapeIndex] : []);
+
+                    if (targetIndices.length > 0) {
+                        e.preventDefault();
+                        const copied = targetIndices.map(idx => JSON.parse(JSON.stringify(state.shapes[idx])));
+                        state.clipboardShapes = copied;
+                        state.pasteCount = 0;
+
+                        const codes = copied.map(s => generateShapeCode(s)).join('\n');
+                        if (key === 'x') {
+                            saveUndoSnapshot();
+                            const removeSet = new Set(targetIndices);
+                            state.shapes = state.shapes.filter((_, idx) => !removeSet.has(idx));
+                            state.selectedShapeIndex = null;
+                            state.selectedShapeIndices = [];
+                            updateDisplays();
+                            copyToClipboard(codes, `${copied.length}個の図形を切り取りました`);
+                        } else {
+                            copyToClipboard(codes, `${copied.length}個の図形をコピーしました`);
+                        }
+                    }
+                    return;
+                }
+
+                // 貼り付け (Cmd/Ctrl + V)
+                if (isMod && key === 'v' && state.clipboardShapes.length > 0) {
                     e.preventDefault();
                     saveUndoSnapshot();
-                    state.shapes.splice(state.selectedShapeIndex, 1);
+                    state.pasteCount += 1;
+                    const N = state.divisions;
+                    const baseOffset = state.snapToGrid ? 1 : 0.5;
+                    const desiredOffset = baseOffset * state.pasteCount;
+
+                    const pastedIndices = [];
+                    state.clipboardShapes.forEach(src => {
+                        const clone = JSON.parse(JSON.stringify(src));
+
+                        // グリッド外にはみ出さないようオフセット量を調整
+                        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                        if (clone.type === 'beginShape') {
+                            clone.vertices.forEach(v => {
+                                minX = Math.min(minX, v.gx); maxX = Math.max(maxX, v.gx);
+                                minY = Math.min(minY, v.gy); maxY = Math.max(maxY, v.gy);
+                            });
+                        } else if (clone.type === 'bezier') {
+                            clone.anchors.forEach(a => {
+                                minX = Math.min(minX, a.x, a.inX, a.outX); maxX = Math.max(maxX, a.x, a.inX, a.outX);
+                                minY = Math.min(minY, a.y, a.inY, a.outY); maxY = Math.max(maxY, a.y, a.inY, a.outY);
+                            });
+                        } else {
+                            minX = Math.min(clone.x1, clone.x2); maxX = Math.max(clone.x1, clone.x2);
+                            minY = Math.min(clone.y1, clone.y2); maxY = Math.max(clone.y1, clone.y2);
+                        }
+
+                        let dx = desiredOffset;
+                        let dy = desiredOffset;
+                        if (maxX + dx > N) dx = Math.max(-minX, N - maxX);
+                        if (maxY + dy > N) dy = Math.max(-minY, N - maxY);
+
+                        if (clone.type === 'beginShape') {
+                            clone.vertices.forEach(v => { v.gx += dx; v.gy += dy; });
+                        } else if (clone.type === 'bezier') {
+                            clone.anchors.forEach(a => {
+                                a.x += dx; a.y += dy;
+                                a.inX += dx; a.inY += dy;
+                                a.outX += dx; a.outY += dy;
+                            });
+                        } else {
+                            clone.x1 += dx; clone.y1 += dy;
+                            clone.x2 += dx; clone.y2 += dy;
+                        }
+
+                        state.shapes.push(clone);
+                        pastedIndices.push(state.shapes.length - 1);
+                    });
+
+                    // 貼り付け後は移動ツールにして貼り付けた図形を選択状態にする
+                    if (state.activeTool !== 'select') {
+                        const selectBtn = Array.from(toolBtns).find(b => b.dataset.tool === 'select');
+                        if (selectBtn) selectBtn.click();
+                    }
+                    state.selectedShapeIndices = pastedIndices;
+                    state.selectedShapeIndex = pastedIndices.length === 1 ? pastedIndices[0] : null;
+                    updateDisplays();
+                    showToast('', `${pastedIndices.length}個の図形を貼り付けました`);
+                    return;
+                }
+
+                if ((e.key === 'Delete' || e.key === 'Backspace') && state.activeTool === 'select' && (state.selectedShapeIndices.length > 0 || state.selectedShapeIndex !== null)) {
+                    e.preventDefault();
+                    saveUndoSnapshot();
+                    const toRemove = new Set(state.selectedShapeIndices.length > 0 ? state.selectedShapeIndices : [state.selectedShapeIndex]);
+                    state.shapes = state.shapes.filter((_, idx) => !toRemove.has(idx));
                     state.selectedShapeIndex = null;
+                    state.selectedShapeIndices = [];
                     updateDisplays();
                     showToast('', '選択中の図形を削除しました');
                 }
@@ -1748,8 +2227,12 @@
                     state.currentShapeVertices = [];
                     state.isClosingBezier = false;
                     state.editAction = null;
+                    state.marqueeRect = null;
                     if (state.activeTool !== 'select' && state.activeTool !== 'node') {
                         state.selectedShapeIndex = null;
+                        state.selectedShapeIndices = [];
+                    } else if (state.activeTool === 'node' && state.selectedShapeIndices.length > 1) {
+                        state.selectedShapeIndices = state.selectedShapeIndex !== null ? [state.selectedShapeIndex] : [];
                     }
                     canvas.style.cursor = (state.activeTool === 'select' || state.activeTool === 'node') ? 'default' : 'crosshair';
 
@@ -1763,7 +2246,7 @@
                     });
 
                     if (state.activeTool === 'select') {
-                        canvasHelpText.textContent = '図形をクリックして選択、ドラッグで移動、ハンドルで大きさ・角度・ベジエ曲線を調整できます';
+                        canvasHelpText.textContent = 'クリックまたはドラッグ囲みで複数選択・移動、ハンドルドラッグ（Shift押下で縦横比固定）でリサイズできます';
                     } else if (state.activeTool === 'node') {
                         canvasHelpText.textContent = 'ノードツール：パスのアンカーや制御ハンドルを個別に移動（Option / Alt押下で片側ハンドルのみ操作）';
                     } else if (state.activeTool === 'point') {
@@ -1800,11 +2283,12 @@
                 } else {
                     const newShape = {
                         type: 'beginShape',
-                        vertices: [...state.currentShapeVertices]
+                        vertices: [...state.currentShapeVertices],
+                        closed: closed && state.currentShapeVertices.length >= 3
                     };
                     state.shapes.push(newShape);
                     const code = generateShapeCode(newShape);
-                    copyToClipboard(code, 'beginShape() を生成＆コピー');
+                    copyToClipboard(code, closed ? 'beginShape() (CLOSE) を生成＆コピー' : 'beginShape() (開いたパス) を生成＆コピー');
                 }
                 state.currentShapeVertices = [];
                 state.isClosingBezier = false;
@@ -1827,6 +2311,7 @@
                 state.pinnedPoints = [];
                 state.shapes = [];
                 state.selectedShapeIndex = null;
+                state.selectedShapeIndices = [];
                 updateDisplays();
             });
 
@@ -1844,7 +2329,7 @@
             });
 
             // --- キャンバス操作（マウス & タッチ） ---
-            function handlePointerDown(clientX, clientY, altKey = false) {
+            function handlePointerDown(clientX, clientY, altKey = false, shiftKey = false) {
                 const rect = canvas.getBoundingClientRect();
                 const mx = clientX - rect.left;
                 const my = clientY - rect.top;
@@ -1855,11 +2340,10 @@
 
                 // --- 移動・リサイズ / ノード編集（ベクター編集）ツール ---
                 if (state.activeTool === 'select' || state.activeTool === 'node') {
-                    // 1. 既に選択中の図形のハンドルを掴んだか判定
-                    if (state.selectedShapeIndex !== null && state.shapes[state.selectedShapeIndex]) {
+                    // 1. 単一選択中の図形のハンドルを掴んだか判定
+                    if (state.selectedShapeIndices.length <= 1 && state.selectedShapeIndex !== null && state.shapes[state.selectedShapeIndex]) {
                         const selShape = state.shapes[state.selectedShapeIndex];
                         const handles = getShapeHandles(selShape);
-                        // ノードツール時は制御ハンドルまたはアンカーを優先判定（Option/Alt押下時は制御ハンドルを最優先）
                         const orderedHandles = altKey
                             ? [...handles].sort((a, b) => (b.isControl ? 1 : 0) - (a.isControl ? 1 : 0))
                             : handles;
@@ -1886,14 +2370,58 @@
                         }
                     }
 
-                    state.selectedShapeIndex = hitIdx;
-                    if (hitIdx !== null && snap) {
+                    if (hitIdx !== null) {
+                        if (state.activeTool === 'select' && shiftKey) {
+                            // Shift+クリックで複数選択のトグル
+                            const exists = state.selectedShapeIndices.includes(hitIdx);
+                            if (exists) {
+                                state.selectedShapeIndices = state.selectedShapeIndices.filter(i => i !== hitIdx);
+                            } else {
+                                state.selectedShapeIndices = [...state.selectedShapeIndices, hitIdx];
+                            }
+                            state.selectedShapeIndex = state.selectedShapeIndices.length === 1 ? state.selectedShapeIndices[0] : null;
+                            state.editAction = null;
+                            updateDisplays();
+                            return;
+                        }
+
+                        // 既に複数選択に含まれている図形をクリックした場合は複数選択を維持したまま一括移動へ
+                        if (state.activeTool === 'select' && state.selectedShapeIndices.includes(hitIdx) && state.selectedShapeIndices.length > 1) {
+                            saveUndoSnapshot();
+                            state.editAction = 'move';
+                            state.editInitialShapes = state.selectedShapeIndices.map(idx => ({
+                                index: idx,
+                                shape: JSON.parse(JSON.stringify(state.shapes[idx]))
+                            }));
+                            state.editStartGrid = { gx: (mx - PADDING) / cellSize, gy: (my - PADDING) / cellSize };
+                            updateDisplays();
+                            return;
+                        }
+
+                        state.selectedShapeIndex = hitIdx;
+                        state.selectedShapeIndices = [hitIdx];
                         saveUndoSnapshot();
                         state.editAction = 'move';
                         state.editInitialShape = JSON.parse(JSON.stringify(state.shapes[hitIdx]));
-                        state.editStartGrid = { gx: snap.gx, gy: snap.gy };
+                        state.editInitialShapes = [{
+                            index: hitIdx,
+                            shape: JSON.parse(JSON.stringify(state.shapes[hitIdx]))
+                        }];
+                        const exactGx = (mx - PADDING) / cellSize;
+                        const exactGy = (my - PADDING) / cellSize;
+                        state.editStartGrid = { gx: exactGx, gy: exactGy };
                     } else {
-                        state.editAction = null;
+                        // 空白部分をドラッグ：移動ツールなら範囲選択（マーキー）開始
+                        if (!shiftKey) {
+                            state.selectedShapeIndex = null;
+                            state.selectedShapeIndices = [];
+                        }
+                        if (state.activeTool === 'select') {
+                            state.editAction = 'marquee';
+                            state.marqueeRect = { x1: mx, y1: my, x2: mx, y2: my };
+                        } else {
+                            state.editAction = null;
+                        }
                     }
                     updateDisplays();
                     return;
@@ -1969,7 +2497,7 @@
                 }
             }
 
-            function handlePointerMove(clientX, clientY, altKey = false) {
+            function handlePointerMove(clientX, clientY, altKey = false, shiftKey = false) {
                 const rect = canvas.getBoundingClientRect();
                 const mx = clientX - rect.left;
                 const my = clientY - rect.top;
@@ -2010,56 +2538,116 @@
 
                 // --- 移動・リサイズ / ノード編集中の処理 ---
                 if (state.activeTool === 'select' || state.activeTool === 'node') {
-                    if (state.editAction && state.selectedShapeIndex !== null) {
-                        const targetShape = state.shapes[state.selectedShapeIndex];
+                    // 範囲選択（マーキー）ドラッグ中
+                    if (state.editAction === 'marquee' && state.marqueeRect) {
+                        state.marqueeRect.x2 = mx;
+                        state.marqueeRect.y2 = my;
+                        const hitIndices = [];
+                        state.shapes.forEach((s, idx) => {
+                            if (isShapeInMarquee(s, state.marqueeRect, PADDING, cellSize)) {
+                                hitIndices.push(idx);
+                            }
+                        });
+                        state.selectedShapeIndices = hitIndices;
+                        state.selectedShapeIndex = hitIndices.length === 1 ? hitIndices[0] : null;
+                        floatingTooltip.textContent = `選択中: ${hitIndices.length}個`;
+                        floatingTooltip.style.left = `${mx}px`;
+                        floatingTooltip.style.top = `${my}px`;
+                        floatingTooltip.classList.remove('hidden');
+                        updateDisplays();
+                        return;
+                    }
+
+                    if (state.editAction && (state.selectedShapeIndex !== null || state.selectedShapeIndices.length > 0)) {
+                        const targetShape = state.selectedShapeIndex !== null ? state.shapes[state.selectedShapeIndex] : null;
                         const init = state.editInitialShape;
                         const N = state.divisions;
 
-                        if (state.editAction === 'move' && state.editStartGrid && snap) {
-                            let dx = snap.gx - state.editStartGrid.gx;
-                            let dy = snap.gy - state.editStartGrid.gy;
+                        if (state.editAction === 'move' && state.editStartGrid && state.editInitialShapes) {
+                            const exactGx = (mx - PADDING) / cellSize;
+                            const exactGy = (my - PADDING) / cellSize;
+                            let rawDx = exactGx - state.editStartGrid.gx;
+                            let rawDy = exactGy - state.editStartGrid.gy;
+                            let dx, dy;
 
-                            if (init.type === 'beginShape') {
-                                const minX = Math.min(...init.vertices.map(v => v.gx));
-                                const maxX = Math.max(...init.vertices.map(v => v.gx));
-                                const minY = Math.min(...init.vertices.map(v => v.gy));
-                                const maxY = Math.max(...init.vertices.map(v => v.gy));
-                                dx = Math.max(-minX, Math.min(N - maxX, dx));
-                                dy = Math.max(-minY, Math.min(N - maxY, dy));
-                                targetShape.vertices = init.vertices.map(v => ({
-                                    gx: v.gx + dx,
-                                    gy: v.gy + dy
-                                }));
-                            } else if (init.type === 'bezier') {
-                                const allX = init.anchors.flatMap(a => [a.x, a.inX, a.outX]);
-                                const allY = init.anchors.flatMap(a => [a.y, a.inY, a.outY]);
-                                const minX = Math.min(...allX);
-                                const maxX = Math.max(...allX);
-                                const minY = Math.min(...allY);
-                                const maxY = Math.max(...allY);
-                                dx = Math.max(-minX, Math.min(N - maxX, dx));
-                                dy = Math.max(-minY, Math.min(N - maxY, dy));
-                                targetShape.anchors = init.anchors.map(a => ({
-                                    x: a.x + dx,
-                                    y: a.y + dy,
-                                    inX: a.inX + dx,
-                                    inY: a.inY + dy,
-                                    outX: a.outX + dx,
-                                    outY: a.outY + dy
-                                }));
+                            const primaryInit = state.editInitialShapes[0].shape;
+                            if (!state.snapToGrid) {
+                                dx = Number(rawDx.toFixed(2));
+                                dy = Number(rawDy.toFixed(2));
+                            } else if (state.editInitialShapes.length === 1 && (primaryInit.type === 'rect' || primaryInit.type === 'ellipse' || primaryInit.type === 'arc')) {
+                                // 四隅の基準点スナップ候補と、図形中心のグリッド交点スナップ候補を比較して近い方へ吸着
+                                const initCx = (primaryInit.x1 + primaryInit.x2) / 2;
+                                const initCy = (primaryInit.y1 + primaryInit.y2) / 2;
+
+                                const cornerDx = Math.round(primaryInit.x1 + rawDx) - primaryInit.x1;
+                                const centerDx = Math.round(initCx + rawDx) - initCx;
+                                dx = Math.abs(rawDx - centerDx) <= Math.abs(rawDx - cornerDx) ? centerDx : cornerDx;
+
+                                const cornerDy = Math.round(primaryInit.y1 + rawDy) - primaryInit.y1;
+                                const centerDy = Math.round(initCy + rawDy) - initCy;
+                                dy = Math.abs(rawDy - centerDy) <= Math.abs(rawDy - cornerDy) ? centerDy : cornerDy;
                             } else {
-                                const minX = Math.min(init.x1, init.x2);
-                                const maxX = Math.max(init.x1, init.x2);
-                                const minY = Math.min(init.y1, init.y2);
-                                const maxY = Math.max(init.y1, init.y2);
-                                dx = Math.max(-minX, Math.min(N - maxX, dx));
-                                dy = Math.max(-minY, Math.min(N - maxY, dy));
-                                targetShape.x1 = init.x1 + dx;
-                                targetShape.y1 = init.y1 + dy;
-                                targetShape.x2 = init.x2 + dx;
-                                targetShape.y2 = init.y2 + dy;
+                                dx = Math.round(rawDx);
+                                dy = Math.round(rawDy);
                             }
-                            floatingTooltip.textContent = generateShapeCode(targetShape).split('\n')[0];
+
+                            // 選択された全図形がグリッド外にはみ出さないよう移動量をクランプ
+                            let globalMinX = Infinity, globalMaxX = -Infinity, globalMinY = Infinity, globalMaxY = -Infinity;
+                            state.editInitialShapes.forEach(({ shape: sInit }) => {
+                                if (sInit.type === 'beginShape') {
+                                    sInit.vertices.forEach(v => {
+                                        globalMinX = Math.min(globalMinX, v.gx);
+                                        globalMaxX = Math.max(globalMaxX, v.gx);
+                                        globalMinY = Math.min(globalMinY, v.gy);
+                                        globalMaxY = Math.max(globalMaxY, v.gy);
+                                    });
+                                } else if (sInit.type === 'bezier') {
+                                    sInit.anchors.forEach(a => {
+                                        globalMinX = Math.min(globalMinX, a.x, a.inX, a.outX);
+                                        globalMaxX = Math.max(globalMaxX, a.x, a.inX, a.outX);
+                                        globalMinY = Math.min(globalMinY, a.y, a.inY, a.outY);
+                                        globalMaxY = Math.max(globalMaxY, a.y, a.inY, a.outY);
+                                    });
+                                } else {
+                                    globalMinX = Math.min(globalMinX, sInit.x1, sInit.x2);
+                                    globalMaxX = Math.max(globalMaxX, sInit.x1, sInit.x2);
+                                    globalMinY = Math.min(globalMinY, sInit.y1, sInit.y2);
+                                    globalMaxY = Math.max(globalMaxY, sInit.y1, sInit.y2);
+                                }
+                            });
+                            dx = Math.max(-globalMinX, Math.min(N - globalMaxX, dx));
+                            dy = Math.max(-globalMinY, Math.min(N - globalMaxY, dy));
+
+                            state.editInitialShapes.forEach(({ index, shape: sInit }) => {
+                                const tShape = state.shapes[index];
+                                if (!tShape) return;
+                                if (sInit.type === 'beginShape') {
+                                    tShape.vertices = sInit.vertices.map(v => ({
+                                        gx: v.gx + dx,
+                                        gy: v.gy + dy
+                                    }));
+                                } else if (sInit.type === 'bezier') {
+                                    tShape.anchors = sInit.anchors.map(a => ({
+                                        x: a.x + dx,
+                                        y: a.y + dy,
+                                        inX: a.inX + dx,
+                                        inY: a.inY + dy,
+                                        outX: a.outX + dx,
+                                        outY: a.outY + dy
+                                    }));
+                                } else {
+                                    tShape.x1 = sInit.x1 + dx;
+                                    tShape.y1 = sInit.y1 + dy;
+                                    tShape.x2 = sInit.x2 + dx;
+                                    tShape.y2 = sInit.y2 + dy;
+                                }
+                            });
+
+                            if (state.editInitialShapes.length > 1) {
+                                floatingTooltip.textContent = `${state.editInitialShapes.length}個の図形を移動中`;
+                            } else if (targetShape) {
+                                floatingTooltip.textContent = generateShapeCode(targetShape).split('\n')[0];
+                            }
                         } else if (state.editAction === 'handle' && state.editHandleInfo) {
                             const h = state.editHandleInfo;
                             if (h.isAngle && targetShape.type === 'arc') {
@@ -2087,10 +2675,29 @@
                                         targetShape.y2 = snap.gy;
                                     }
                                 } else if (init.type === 'rect' || init.type === 'ellipse' || init.type === 'arc') {
+                                    let newX2 = snap.gx;
+                                    let newY2 = snap.gy;
+                                    // Shiftキー押下時または比率固定ON時は元の縦横比（アスペクト比）を固定してリサイズ
+                                    if (shiftKey || state.lockAspectRatio) {
+                                        const initW = Math.abs(init.x2 - init.x1);
+                                        const initH = Math.abs(init.y2 - init.y1);
+                                        const aspect = (initW > 0 && initH > 0) ? (initW / initH) : 1;
+                                        const signX = newX2 >= h.oppX ? 1 : -1;
+                                        const signY = newY2 >= h.oppY ? 1 : -1;
+                                        let w = Math.abs(newX2 - h.oppX);
+                                        let hVal = Math.abs(newY2 - h.oppY);
+                                        if (w / aspect >= hVal) {
+                                            hVal = w / aspect;
+                                        } else {
+                                            w = hVal * aspect;
+                                        }
+                                        newX2 = Number((h.oppX + signX * w).toFixed(4));
+                                        newY2 = Number((h.oppY + signY * hVal).toFixed(4));
+                                    }
                                     targetShape.x1 = h.oppX;
                                     targetShape.y1 = h.oppY;
-                                    targetShape.x2 = snap.gx;
-                                    targetShape.y2 = snap.gy;
+                                    targetShape.x2 = newX2;
+                                    targetShape.y2 = newY2;
                                 } else if (init.type === 'beginShape') {
                                     targetShape.vertices[h.vertexIndex] = { gx: snap.gx, gy: snap.gy };
                                 } else if (init.type === 'bezier') {
@@ -2141,7 +2748,7 @@
                     // ドラッグしていない時のカーソル変化
                     let cursorStyle = 'default';
 
-                    if (state.selectedShapeIndex !== null && state.shapes[state.selectedShapeIndex]) {
+                    if (state.selectedShapeIndices.length <= 1 && state.selectedShapeIndex !== null && state.shapes[state.selectedShapeIndex]) {
                         const handles = getShapeHandles(state.shapes[state.selectedShapeIndex]);
                         for (const h of handles) {
                             if (Math.hypot(mx - (PADDING + h.gx * cellSize), my - (PADDING + h.gy * cellSize)) <= 10) {
@@ -2200,16 +2807,25 @@
 
                 if (snap) {
                     if (state.isDragging && state.dragStart && (state.activeTool === 'line' || state.activeTool === 'rect' || state.activeTool === 'ellipse' || state.activeTool === 'arc')) {
+                        let endGx = snap.gx;
+                        let endGy = snap.gy;
+                        if (shiftKey && state.activeTool !== 'line') {
+                            const dx = endGx - state.dragStart.gx;
+                            const dy = endGy - state.dragStart.gy;
+                            const side = Math.max(Math.abs(dx), Math.abs(dy));
+                            endGx = state.dragStart.gx + (dx >= 0 ? side : -side);
+                            endGy = state.dragStart.gy + (dy >= 0 ? side : -side);
+                        }
                         const code = generateShapeCode({
                             type: state.activeTool,
                             x1: state.dragStart.gx,
                             y1: state.dragStart.gy,
-                            x2: snap.gx,
-                            y2: snap.gy,
+                            x2: endGx,
+                            y2: endGy,
                             startStep: 0,
                             stopStep: 4
                         });
-                        floatingTooltip.textContent = code;
+                        floatingTooltip.textContent = shiftKey && state.activeTool !== 'line' ? `${code} (1:1固定)` : code;
                     } else if (state.activeTool === 'line' && state.pendingLineStart) {
                         const code = generateShapeCode({
                             type: 'line',
@@ -2223,6 +2839,7 @@
                         const coord = calculateCoordinate(snap.gx, snap.gy);
                         floatingTooltip.textContent = coord.formatted;
                     }
+
                     floatingTooltip.style.left = `${snap.px}px`;
                     floatingTooltip.style.top = `${snap.py}px`;
                     floatingTooltip.classList.remove('hidden');
@@ -2233,21 +2850,41 @@
                 drawGrid();
             }
 
-            function handlePointerUp() {
+            function handlePointerUp(shiftKey = false) {
                 if (state.activeTool === 'select' || state.activeTool === 'node') {
-                    if (state.editAction && state.selectedShapeIndex !== null) {
-                        const editedShape = state.shapes[state.selectedShapeIndex];
-                        const init = state.editInitialShape;
-                        const changed = JSON.stringify(editedShape) !== JSON.stringify(init);
-                        if (changed) {
-                            const code = generateShapeCode(editedShape);
-                            copyToClipboard(code, `${editedShape.type}() を更新＆コピー`);
-                        } else {
-                            state.undoStack.pop();
+                    if (state.editAction === 'marquee') {
+                        state.editAction = null;
+                        state.marqueeRect = null;
+                        floatingTooltip.classList.add('hidden');
+                        updateDisplays();
+                        return;
+                    }
+                    if (state.editAction && (state.selectedShapeIndex !== null || state.selectedShapeIndices.length > 0)) {
+                        if (state.editInitialShapes && state.editInitialShapes.length > 1) {
+                            const changed = state.editInitialShapes.some(({ index, shape }) =>
+                                JSON.stringify(state.shapes[index]) !== JSON.stringify(shape)
+                            );
+                            if (changed) {
+                                const codes = state.selectedShapeIndices.map(i => generateShapeCode(state.shapes[i])).join('\n');
+                                copyToClipboard(codes, `${state.selectedShapeIndices.length}個の図形を更新＆コピー`);
+                            } else {
+                                state.undoStack.pop();
+                            }
+                        } else if (state.selectedShapeIndex !== null) {
+                            const editedShape = state.shapes[state.selectedShapeIndex];
+                            const init = state.editInitialShape;
+                            const changed = JSON.stringify(editedShape) !== JSON.stringify(init);
+                            if (changed) {
+                                const code = generateShapeCode(editedShape);
+                                copyToClipboard(code, `${editedShape.type}() を更新＆コピー`);
+                            } else {
+                                state.undoStack.pop();
+                            }
                         }
                         state.editAction = null;
                         state.editHandleInfo = null;
                         state.editInitialShape = null;
+                        state.editInitialShapes = null;
                         state.editStartGrid = null;
                         updateDisplays();
                     }
@@ -2299,7 +2936,15 @@
 
                 if (state.isDragging && state.dragStart && state.hoveredPoint && (state.activeTool === 'line' || state.activeTool === 'rect' || state.activeTool === 'ellipse' || state.activeTool === 'arc')) {
                     const { gx: x1, gy: y1 } = state.dragStart;
-                    const { gx: x2, gy: y2 } = state.hoveredPoint;
+                    let { gx: x2, gy: y2 } = state.hoveredPoint;
+
+                    if (shiftKey && state.activeTool !== 'line') {
+                        const dx = x2 - x1;
+                        const dy = y2 - y1;
+                        const side = Math.max(Math.abs(dx), Math.abs(dy));
+                        x2 = x1 + (dx >= 0 ? side : -side);
+                        y2 = y1 + (dy >= 0 ? side : -side);
+                    }
 
                     if (x1 !== x2 || y1 !== y2) {
                         if (state.activeTool === 'arc') {
@@ -2351,12 +2996,12 @@
                 updateDisplays();
             }
 
-            canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY, e.altKey));
+            canvas.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY, e.altKey, e.shiftKey));
             canvas.addEventListener('mousedown', (e) => {
                 if (e.button !== 0) return;
-                handlePointerDown(e.clientX, e.clientY, e.altKey);
+                handlePointerDown(e.clientX, e.clientY, e.altKey, e.shiftKey);
             });
-            window.addEventListener('mouseup', handlePointerUp);
+            window.addEventListener('mouseup', (e) => handlePointerUp(e.shiftKey));
             canvas.addEventListener('mouseleave', () => {
                 if (!state.isDragging) {
                     state.hoveredPoint = null;
