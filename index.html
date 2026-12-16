@@ -89,6 +89,13 @@
                     <span>1つ戻る</span>
                     <kbd class="hidden sm:inline-block text-[10px] font-mono-code px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">⌘Z</kbd>
                 </button>
+                <button id="redoBtn" type="button" disabled title="やり直し (Cmd+Shift+Z / Ctrl+Shift+Z)" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"></path>
+                    </svg>
+                    <span>やり直し</span>
+                    <kbd class="hidden sm:inline-block text-[10px] font-mono-code px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">⇧⌘Z</kbd>
+                </button>
             </div>
         </div>
     </header>
@@ -370,7 +377,8 @@
                 lockAspectRatio: false,// インスペクター・リサイズ時の縦横比固定フラグ
                 clipboardShapes: [],   // 内部図形クリップボード（Cmd+C / X / V用）
                 pasteCount: 0,         // 連続貼り付け時のオフセット回数
-                undoStack: []          // Undo用スナップショット履歴
+                undoStack: [],         // Undo用スナップショット履歴
+                redoStack: []          // Redo用スナップショット履歴
             };
 
             // --- DOM要素の取得 ---
@@ -422,6 +430,7 @@
             const copyAllCodeBtn = document.getElementById('copyAllCodeBtn');
             const clearHistoryBtn = document.getElementById('clearHistoryBtn');
             const undoBtn = document.getElementById('undoBtn');
+            const redoBtn = document.getElementById('redoBtn');
 
             const toast = document.getElementById('toast');
             const toastTitle = document.getElementById('toastTitle');
@@ -450,45 +459,47 @@
             function getArcAngleInfo(startStep, stopStep) {
                 const s = ((startStep % 8) + 8) % 8;
                 const e = ((stopStep % 8) + 8) % 8;
-                const startRad = ARC_ANGLE_STEPS[s].rad;
-                const startLabel = ARC_ANGLE_STEPS[s].label;
-                if (s === e) {
-                    return { startRad, stopRad: startRad + Math.PI * 2, startLabel, stopLabel: 'TWO_PI' };
+                const startObj = ARC_ANGLE_STEPS[s];
+                const stopObj = ARC_ANGLE_STEPS[e];
+                let startRad = startObj.rad;
+                let stopRad = stopObj.rad;
+                let stopLabel = stopObj.label;
+
+                if (e === s) {
+                    stopRad = startRad + Math.PI * 2;
+                    stopLabel = s === 0 ? 'TWO_PI' : `${startObj.label} + TWO_PI`;
+                } else if (e < s && e === 0) {
+                    stopRad = Math.PI * 2;
+                    stopLabel = 'TWO_PI';
                 }
-                const stopRad = ARC_ANGLE_STEPS[e].rad;
-                const stopLabel = ARC_ANGLE_STEPS[e].label;
-                return { startRad, stopRad, startLabel, stopLabel };
+
+                return {
+                    startRad,
+                    stopRad,
+                    startLabel: startObj.label,
+                    stopLabel
+                };
             }
 
-            // --- Undo（履歴管理）関数 ---
-            function saveUndoSnapshot() {
-                state.undoStack.push({
+            // --- Undo / Redo（履歴管理）関数 ---
+            function createSnapshot() {
+                return {
                     pinnedPoints: JSON.parse(JSON.stringify(state.pinnedPoints)),
                     shapes: JSON.parse(JSON.stringify(state.shapes)),
                     currentShapeVertices: JSON.parse(JSON.stringify(state.currentShapeVertices)),
                     pendingLineStart: state.pendingLineStart ? { ...state.pendingLineStart } : null,
                     selectedShapeIndex: state.selectedShapeIndex,
                     selectedShapeIndices: [...state.selectedShapeIndices]
-                });
-                if (state.undoStack.length > 50) {
-                    state.undoStack.shift();
-                }
-                updateUndoButton();
+                };
             }
 
-            function updateUndoButton() {
-                undoBtn.disabled = state.undoStack.length === 0;
-            }
-
-            function performUndo() {
-                if (state.undoStack.length === 0) return;
-                const prev = state.undoStack.pop();
-                state.pinnedPoints = prev.pinnedPoints;
-                state.shapes = prev.shapes;
-                state.currentShapeVertices = prev.currentShapeVertices;
-                state.pendingLineStart = prev.pendingLineStart;
-                state.selectedShapeIndex = prev.selectedShapeIndex;
-                state.selectedShapeIndices = prev.selectedShapeIndices || (prev.selectedShapeIndex !== null ? [prev.selectedShapeIndex] : []);
+            function applySnapshot(snap) {
+                state.pinnedPoints = snap.pinnedPoints;
+                state.shapes = snap.shapes;
+                state.currentShapeVertices = snap.currentShapeVertices;
+                state.pendingLineStart = snap.pendingLineStart;
+                state.selectedShapeIndex = snap.selectedShapeIndex;
+                state.selectedShapeIndices = snap.selectedShapeIndices || (snap.selectedShapeIndex !== null ? [snap.selectedShapeIndex] : []);
                 if (state.selectedShapeIndex !== null && state.selectedShapeIndex >= state.shapes.length) {
                     state.selectedShapeIndex = null;
                 }
@@ -498,8 +509,44 @@
                 state.dragStart = null;
                 state.pendingArc = null;
                 state.marqueeRect = null;
+            }
+
+            function saveUndoSnapshot() {
+                state.undoStack.push(createSnapshot());
+                if (state.undoStack.length > 50) {
+                    state.undoStack.shift();
+                }
+                state.redoStack = [];
+                updateUndoButton();
+            }
+
+            function updateUndoButton() {
+                undoBtn.disabled = state.undoStack.length === 0;
+                redoBtn.disabled = state.redoStack.length === 0;
+            }
+
+            function performUndo() {
+                if (state.undoStack.length === 0) return;
+                state.redoStack.push(createSnapshot());
+                if (state.redoStack.length > 50) {
+                    state.redoStack.shift();
+                }
+                const prev = state.undoStack.pop();
+                applySnapshot(prev);
                 updateDisplays();
                 showToast('', '1つ前の状態に戻しました');
+            }
+
+            function performRedo() {
+                if (state.redoStack.length === 0) return;
+                state.undoStack.push(createSnapshot());
+                if (state.undoStack.length > 50) {
+                    state.undoStack.shift();
+                }
+                const next = state.redoStack.pop();
+                applySnapshot(next);
+                updateDisplays();
+                showToast('', '操作をやり直しました');
             }
 
             // --- ベクター編集用（選択・ハンドル・当たり判定）ヘルパー ---
@@ -2114,6 +2161,7 @@
                 state.selectedShapeIndices = [];
                 state.marqueeRect = null;
                 state.undoStack = [];
+                state.redoStack = [];
                 state.hoveredPoint = null;
                 floatingTooltip.classList.add('hidden');
                 updateDisplays();
@@ -2175,9 +2223,9 @@
                 state.lockAspectRatio = !state.lockAspectRatio;
                 renderInspector();
             });
-
-            // 1つ戻るボタン & ショートカット (Cmd+Z / Ctrl+Z / Delete)
+            // 1つ戻る・やり直しボタン & ショートカット (Cmd+Z / Cmd+Shift+Z / Delete)
             undoBtn.addEventListener('click', performUndo);
+            redoBtn.addEventListener('click', performRedo);
 
             // arc() 作成キャンセル
             cancelArcBtn.addEventListener('click', () => {
@@ -2193,9 +2241,19 @@
                 const isMod = e.metaKey || e.ctrlKey;
                 const key = e.key.toLowerCase();
 
-                if (isMod && key === 'z' && !e.shiftKey) {
+                if (isMod && key === 'z') {
                     e.preventDefault();
-                    performUndo();
+                    if (e.shiftKey) {
+                        performRedo();
+                    } else {
+                        performUndo();
+                    }
+                    return;
+                }
+
+                if ((e.ctrlKey && !e.metaKey) && key === 'y') {
+                    e.preventDefault();
+                    performRedo();
                     return;
                 }
 
