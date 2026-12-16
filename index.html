@@ -1564,7 +1564,7 @@
             }
 
             // --- マウス/タッチ座標から最寄りのグリッド交点（またはフリー座標）を検索 ---
-            function findNearestSnapPoint(clientX, clientY) {
+            function findNearestSnapPoint(clientX, clientY, allowOutside = false) {
                 const rect = canvas.getBoundingClientRect();
                 const mx = clientX - rect.left;
                 const my = clientY - rect.top;
@@ -1574,7 +1574,7 @@
                 const N = state.divisions;
                 const cellSize = gridSize / N;
 
-                if (mx < PADDING - 20 || mx > PADDING + gridSize + 20 || my < PADDING - 20 || my > PADDING + gridSize + 20) {
+                if (!allowOutside && (mx < PADDING - 20 || mx > PADDING + gridSize + 20 || my < PADDING - 20 || my > PADDING + gridSize + 20)) {
                     return null;
                 }
 
@@ -1583,12 +1583,14 @@
 
                 let gx, gy;
                 if (state.snapToGrid) {
-                    gx = Math.max(0, Math.min(N, Math.round(exactGx)));
-                    gy = Math.max(0, Math.min(N, Math.round(exactGy)));
+                    gx = allowOutside ? Math.round(exactGx) : Math.max(0, Math.min(N, Math.round(exactGx)));
+                    gy = allowOutside ? Math.round(exactGy) : Math.max(0, Math.min(N, Math.round(exactGy)));
                 } else {
-                    // スナップOFF時はグリッド範囲内で小数第2位（0.01マス刻み）まで自由に取得
-                    gx = Math.max(0, Math.min(N, Number(exactGx.toFixed(2))));
-                    gy = Math.max(0, Math.min(N, Number(exactGy.toFixed(2))));
+                    // スナップOFF時は小数第2位（0.01マス刻み）まで自由に取得
+                    const roundedX = Number(exactGx.toFixed(2));
+                    const roundedY = Number(exactGy.toFixed(2));
+                    gx = allowOutside ? roundedX : Math.max(0, Math.min(N, roundedX));
+                    gy = allowOutside ? roundedY : Math.max(0, Math.min(N, roundedY));
                 }
 
                 const px = PADDING + gx * cellSize;
@@ -2290,35 +2292,13 @@
                     e.preventDefault();
                     saveUndoSnapshot();
                     state.pasteCount += 1;
-                    const N = state.divisions;
                     const baseOffset = state.snapToGrid ? 1 : 0.5;
-                    const desiredOffset = baseOffset * state.pasteCount;
+                    const dx = baseOffset * state.pasteCount;
+                    const dy = baseOffset * state.pasteCount;
 
                     const pastedIndices = [];
                     state.clipboardShapes.forEach(src => {
                         const clone = JSON.parse(JSON.stringify(src));
-
-                        // グリッド外にはみ出さないようオフセット量を調整
-                        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-                        if (clone.type === 'beginShape') {
-                            clone.vertices.forEach(v => {
-                                minX = Math.min(minX, v.gx); maxX = Math.max(maxX, v.gx);
-                                minY = Math.min(minY, v.gy); maxY = Math.max(maxY, v.gy);
-                            });
-                        } else if (clone.type === 'bezier') {
-                            clone.anchors.forEach(a => {
-                                minX = Math.min(minX, a.x, a.inX, a.outX); maxX = Math.max(maxX, a.x, a.inX, a.outX);
-                                minY = Math.min(minY, a.y, a.inY, a.outY); maxY = Math.max(maxY, a.y, a.inY, a.outY);
-                            });
-                        } else {
-                            minX = Math.min(clone.x1, clone.x2); maxX = Math.max(clone.x1, clone.x2);
-                            minY = Math.min(clone.y1, clone.y2); maxY = Math.max(clone.y1, clone.y2);
-                        }
-
-                        let dx = desiredOffset;
-                        let dy = desiredOffset;
-                        if (maxX + dx > N) dx = Math.max(-minX, N - maxX);
-                        if (maxY + dy > N) dy = Math.max(-minY, N - maxY);
 
                         if (clone.type === 'beginShape') {
                             clone.vertices.forEach(v => { v.gx += dx; v.gy += dy; });
@@ -2648,7 +2628,8 @@
                 const my = clientY - rect.top;
                 const PADDING = 32;
                 const cellSize = (rect.width - PADDING * 2) / state.divisions;
-                const snap = findNearestSnapPoint(clientX, clientY);
+                const isEditingVector = (state.activeTool === 'select' || state.activeTool === 'node') && state.editAction !== null;
+                const snap = findNearestSnapPoint(clientX, clientY, isEditingVector);
                 state.hoveredPoint = snap;
 
                 // --- arc() 作成中の角度ドラッグプレビュー ---
@@ -2706,7 +2687,6 @@
                     if (state.editAction && (state.selectedShapeIndex !== null || state.selectedShapeIndices.length > 0)) {
                         const targetShape = state.selectedShapeIndex !== null ? state.shapes[state.selectedShapeIndex] : null;
                         const init = state.editInitialShape;
-                        const N = state.divisions;
 
                         if (state.editAction === 'move' && state.editStartGrid && state.editInitialShapes) {
                             const exactGx = (mx - PADDING) / cellSize;
@@ -2735,33 +2715,6 @@
                                 dx = Math.round(rawDx);
                                 dy = Math.round(rawDy);
                             }
-
-                            // 選択された全図形がグリッド外にはみ出さないよう移動量をクランプ
-                            let globalMinX = Infinity, globalMaxX = -Infinity, globalMinY = Infinity, globalMaxY = -Infinity;
-                            state.editInitialShapes.forEach(({ shape: sInit }) => {
-                                if (sInit.type === 'beginShape') {
-                                    sInit.vertices.forEach(v => {
-                                        globalMinX = Math.min(globalMinX, v.gx);
-                                        globalMaxX = Math.max(globalMaxX, v.gx);
-                                        globalMinY = Math.min(globalMinY, v.gy);
-                                        globalMaxY = Math.max(globalMaxY, v.gy);
-                                    });
-                                } else if (sInit.type === 'bezier') {
-                                    sInit.anchors.forEach(a => {
-                                        globalMinX = Math.min(globalMinX, a.x, a.inX, a.outX);
-                                        globalMaxX = Math.max(globalMaxX, a.x, a.inX, a.outX);
-                                        globalMinY = Math.min(globalMinY, a.y, a.inY, a.outY);
-                                        globalMaxY = Math.max(globalMaxY, a.y, a.inY, a.outY);
-                                    });
-                                } else {
-                                    globalMinX = Math.min(globalMinX, sInit.x1, sInit.x2);
-                                    globalMaxX = Math.max(globalMaxX, sInit.x1, sInit.x2);
-                                    globalMinY = Math.min(globalMinY, sInit.y1, sInit.y2);
-                                    globalMaxY = Math.max(globalMaxY, sInit.y1, sInit.y2);
-                                }
-                            });
-                            dx = Math.max(-globalMinX, Math.min(N - globalMaxX, dx));
-                            dy = Math.max(-globalMinY, Math.min(N - globalMaxY, dy));
 
                             state.editInitialShapes.forEach(({ index, shape: sInit }) => {
                                 const tShape = state.shapes[index];
