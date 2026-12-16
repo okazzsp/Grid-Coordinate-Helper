@@ -391,6 +391,7 @@
             const modeUnitCard = document.getElementById('modeUnitCard');
             const ratioVarContainer = document.getElementById('ratioVarContainer');
             const ratioVarInput = document.getElementById('ratioVarInput');
+
             const snapToGridToggle = document.getElementById('snapToGridToggle');
             const snapBadgeBtn = document.getElementById('snapBadgeBtn');
             const snapBadgeDot = document.getElementById('snapBadgeDot');
@@ -400,7 +401,6 @@
             const inspectorSection = document.getElementById('inspectorSection');
             const inspectorLockRatioBtn = document.getElementById('inspectorLockRatioBtn');
             const inspectorLockIcon = document.getElementById('inspectorLockIcon');
-            const inspectorLockLabel = document.getElementById('inspectorLockLabel');
             const inspectorTypeBadge = document.getElementById('inspectorTypeBadge');
             const inspectorUnitHint = document.getElementById('inspectorUnitHint');
             const inspectorFields = document.getElementById('inspectorFields');
@@ -409,64 +409,26 @@
             const arcActionBar = document.getElementById('arcActionBar');
             const arcStatusText = document.getElementById('arcStatusText');
             const cancelArcBtn = document.getElementById('cancelArcBtn');
+
             const shapeActionBar = document.getElementById('shapeActionBar');
             const shapeVertexStatus = document.getElementById('shapeVertexStatus');
             const undoVertexBtn = document.getElementById('undoVertexBtn');
             const finishOpenShapeBtn = document.getElementById('finishOpenShapeBtn');
             const finishShapeBtn = document.getElementById('finishShapeBtn');
-            const canvasHelpText = document.getElementById('canvasHelpText');
 
-            const historyList = document.getElementById('historyList');
+            const canvasHelpText = document.getElementById('canvasHelpText');
             const historyCount = document.getElementById('historyCount');
-            const undoBtn = document.getElementById('undoBtn');
-            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const historyList = document.getElementById('historyList');
             const copyAllCodeBtn = document.getElementById('copyAllCodeBtn');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const undoBtn = document.getElementById('undoBtn');
 
             const toast = document.getElementById('toast');
             const toastTitle = document.getElementById('toastTitle');
             const toastCode = document.getElementById('toastCode');
             let toastTimer = null;
 
-            // --- Undo履歴管理 ---
-            function saveUndoSnapshot() {
-                state.undoStack.push({
-                    pinnedPoints: JSON.parse(JSON.stringify(state.pinnedPoints)),
-                    shapes: JSON.parse(JSON.stringify(state.shapes)),
-                    currentShapeVertices: JSON.parse(JSON.stringify(state.currentShapeVertices)),
-                    pendingLineStart: state.pendingLineStart ? { ...state.pendingLineStart } : null,
-                    selectedShapeIndex: state.selectedShapeIndex,
-                    selectedShapeIndices: [...state.selectedShapeIndices]
-                });
-                if (state.undoStack.length > 50) {
-                    state.undoStack.shift();
-                }
-                updateUndoButton();
-            }
-
-            function performUndo() {
-                if (state.undoStack.length === 0) return;
-                const prev = state.undoStack.pop();
-                state.pinnedPoints = prev.pinnedPoints;
-                state.shapes = prev.shapes;
-                state.currentShapeVertices = prev.currentShapeVertices;
-                state.pendingLineStart = prev.pendingLineStart;
-                state.selectedShapeIndex = prev.selectedShapeIndex;
-                state.selectedShapeIndices = prev.selectedShapeIndices || [];
-                state.isDragging = false;
-                state.editAction = null;
-                state.marqueeRect = null;
-                updateDisplays();
-                showToast('', '1つ前の状態に戻しました');
-            }
-
-            function updateUndoButton() {
-                if (undoBtn) {
-                    undoBtn.disabled = state.undoStack.length === 0;
-                }
-            }
-
-            // --- ベクター編集用ヘルパー関数 ---
-            // 45度刻み（0〜7）のインデックスとp5.js定数のマッピング
+            // --- 45度刻み円弧角度定義 ---
             const ARC_ANGLE_STEPS = [
                 { rad: 0, label: '0' },
                 { rad: Math.PI / 4, label: 'QUARTER_PI' },
@@ -474,7 +436,7 @@
                 { rad: (Math.PI * 3) / 4, label: 'PI - QUARTER_PI' },
                 { rad: Math.PI, label: 'PI' },
                 { rad: (Math.PI * 5) / 4, label: 'PI + QUARTER_PI' },
-                { rad: (Math.PI * 3) / 2, label: 'PI + HALF_PI' },
+                { rad: Math.PI * 1.5, label: 'PI + HALF_PI' },
                 { rad: (Math.PI * 7) / 4, label: 'TWO_PI - QUARTER_PI' }
             ];
 
@@ -490,62 +452,94 @@
                 const e = ((stopStep % 8) + 8) % 8;
                 const startRad = ARC_ANGLE_STEPS[s].rad;
                 const startLabel = ARC_ANGLE_STEPS[s].label;
-                let stopRad = ARC_ANGLE_STEPS[e].rad;
-                let stopLabel = ARC_ANGLE_STEPS[e].label;
-
-                // p5.jsのarcは時計回りに start -> stop へ描画するため、stop <= start の場合は 2π を加算
-                if (e === s) {
-                    stopRad = startRad + Math.PI * 2;
-                    stopLabel = s === 0 ? 'TWO_PI' : `${startLabel} + TWO_PI`;
-                } else if (stopRad < startRad) {
-                    stopRad += Math.PI * 2;
-                    if (e === 0) stopLabel = 'TWO_PI';
-                    else if (e === 1) stopLabel = 'TWO_PI + QUARTER_PI';
-                    else if (e === 2) stopLabel = 'TWO_PI + HALF_PI';
-                    else stopLabel = `${stopLabel} + TWO_PI`;
+                if (s === e) {
+                    return { startRad, stopRad: startRad + Math.PI * 2, startLabel, stopLabel: 'TWO_PI' };
                 }
+                const stopRad = ARC_ANGLE_STEPS[e].rad;
+                const stopLabel = ARC_ANGLE_STEPS[e].label;
                 return { startRad, stopRad, startLabel, stopLabel };
             }
 
+            // --- Undo（履歴管理）関数 ---
+            function saveUndoSnapshot() {
+                state.undoStack.push({
+                    pinnedPoints: JSON.parse(JSON.stringify(state.pinnedPoints)),
+                    shapes: JSON.parse(JSON.stringify(state.shapes)),
+                    currentShapeVertices: JSON.parse(JSON.stringify(state.currentShapeVertices)),
+                    pendingLineStart: state.pendingLineStart ? { ...state.pendingLineStart } : null,
+                    selectedShapeIndex: state.selectedShapeIndex,
+                    selectedShapeIndices: [...state.selectedShapeIndices]
+                });
+                if (state.undoStack.length > 50) {
+                    state.undoStack.shift();
+                }
+                updateUndoButton();
+            }
+
+            function updateUndoButton() {
+                undoBtn.disabled = state.undoStack.length === 0;
+            }
+
+            function performUndo() {
+                if (state.undoStack.length === 0) return;
+                const prev = state.undoStack.pop();
+                state.pinnedPoints = prev.pinnedPoints;
+                state.shapes = prev.shapes;
+                state.currentShapeVertices = prev.currentShapeVertices;
+                state.pendingLineStart = prev.pendingLineStart;
+                state.selectedShapeIndex = prev.selectedShapeIndex;
+                state.selectedShapeIndices = prev.selectedShapeIndices || (prev.selectedShapeIndex !== null ? [prev.selectedShapeIndex] : []);
+                if (state.selectedShapeIndex !== null && state.selectedShapeIndex >= state.shapes.length) {
+                    state.selectedShapeIndex = null;
+                }
+                state.selectedShapeIndices = state.selectedShapeIndices.filter(i => i < state.shapes.length);
+                state.editAction = null;
+                state.isDragging = false;
+                state.dragStart = null;
+                state.pendingArc = null;
+                state.marqueeRect = null;
+                updateDisplays();
+                showToast('', '1つ前の状態に戻しました');
+            }
+
+            // --- ベクター編集用（選択・ハンドル・当たり判定）ヘルパー ---
             function getShapeHandles(shape) {
                 if (shape.type === 'line') {
                     return [
                         { id: 'p1', gx: shape.x1, gy: shape.y1 },
                         { id: 'p2', gx: shape.x2, gy: shape.y2 }
                     ];
-                } else if (shape.type === 'rect' || shape.type === 'ellipse') {
+                } else if (shape.type === 'rect' || shape.type === 'ellipse' || shape.type === 'arc') {
                     const minX = Math.min(shape.x1, shape.x2);
                     const maxX = Math.max(shape.x1, shape.x2);
                     const minY = Math.min(shape.y1, shape.y2);
                     const maxY = Math.max(shape.y1, shape.y2);
-                    return [
+                    const handles = [
                         { id: 'tl', gx: minX, gy: minY, oppX: maxX, oppY: maxY },
                         { id: 'tr', gx: maxX, gy: minY, oppX: minX, oppY: maxY },
                         { id: 'br', gx: maxX, gy: maxY, oppX: minX, oppY: minY },
                         { id: 'bl', gx: minX, gy: maxY, oppX: maxX, oppY: minY }
                     ];
-                } else if (shape.type === 'arc') {
-                    const minX = Math.min(shape.x1, shape.x2);
-                    const maxX = Math.max(shape.x1, shape.x2);
-                    const minY = Math.min(shape.y1, shape.y2);
-                    const maxY = Math.max(shape.y1, shape.y2);
-                    const cx = (minX + maxX) / 2;
-                    const cy = (minY + maxY) / 2;
-                    const rx = (maxX - minX) / 2;
-                    const ry = (maxY - minY) / 2;
-                    const sStep = shape.startStep ?? 0;
-                    const eStep = shape.stopStep ?? 4;
-                    const sRad = ARC_ANGLE_STEPS[sStep].rad;
-                    const eRad = ARC_ANGLE_STEPS[eStep].rad;
-
-                    return [
-                        { id: 'tl', gx: minX, gy: minY, oppX: maxX, oppY: maxY },
-                        { id: 'tr', gx: maxX, gy: minY, oppX: minX, oppY: maxY },
-                        { id: 'br', gx: maxX, gy: maxY, oppX: minX, oppY: minY },
-                        { id: 'bl', gx: minX, gy: maxY, oppX: maxX, oppY: minY },
-                        { id: 'arcStart', isAngle: true, gx: cx + Math.cos(sRad) * rx, gy: cy + Math.sin(sRad) * ry },
-                        { id: 'arcStop', isAngle: true, gx: cx + Math.cos(eRad) * rx, gy: cy + Math.sin(eRad) * ry }
-                    ];
+                    if (shape.type === 'arc') {
+                        const cx = (minX + maxX) / 2;
+                        const cy = (minY + maxY) / 2;
+                        const rx = (maxX - minX) / 2;
+                        const ry = (maxY - minY) / 2;
+                        const info = getArcAngleInfo(shape.startStep ?? 0, shape.stopStep ?? 4);
+                        handles.push({
+                            id: 'arcStart',
+                            isAngle: true,
+                            gx: cx + Math.cos(info.startRad) * rx,
+                            gy: cy + Math.sin(info.startRad) * ry
+                        });
+                        handles.push({
+                            id: 'arcStop',
+                            isAngle: true,
+                            gx: cx + Math.cos(info.stopRad) * rx,
+                            gy: cy + Math.sin(info.stopRad) * ry
+                        });
+                    }
+                    return handles;
                 } else if (shape.type === 'beginShape') {
                     return shape.vertices.map((v, idx) => ({
                         id: `v_${idx}`,
@@ -563,7 +557,6 @@
                             gx: a.x,
                             gy: a.y
                         });
-                        // ノードツール選択中は、ハンドルがアンカーと重なっていても引き出せるよう常にハンドルを登録
                         handles.push({
                             id: `in_${idx}`,
                             kind: 'in',
@@ -1904,19 +1897,27 @@
 
                 historyList.innerHTML = '';
 
-                // 1. 図形コード一覧の描画（クリックで即コピー）
+                // 1. 図形コード一覧の描画（クリックで即コピー & ドラッグで並び替え）
                 state.shapes.forEach((shape, idx) => {
                     const code = generateShapeCode(shape);
                     const isSelected = ((state.activeTool === 'select' || state.activeTool === 'node') &&
                         (state.selectedShapeIndex === idx || state.selectedShapeIndices.includes(idx)));
                     const chip = document.createElement('div');
-                    chip.title = 'クリックしてコードをコピー';
-                    chip.className = `group inline-flex items-start gap-2 px-3 py-2 rounded-xl border transition cursor-pointer ${
+                    chip.draggable = true;
+                    chip.dataset.kind = 'shape';
+                    chip.dataset.index = idx;
+                    chip.title = 'クリックでコードをコピー / ドラッグで並び替え';
+                    chip.className = `group inline-flex items-start gap-2 px-3 py-2 rounded-xl border transition cursor-grab active:cursor-grabbing ${
                         isSelected
                             ? 'bg-amber-500/15 border-amber-500 ring-2 ring-amber-500/30'
                             : 'bg-sky-500/10 dark:bg-sky-500/15 border-sky-500/30 hover:border-sky-500 hover:bg-sky-500/15'
                     }`;
                     chip.innerHTML = `
+                        <span class="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 mt-0.5 select-none" title="ドラッグして並び替え">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
+                            </svg>
+                        </span>
                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase mt-0.5 ${isSelected ? 'bg-amber-500 text-white' : 'bg-sky-500/20 text-sky-700 dark:text-sky-300'}">${shape.type}</span>
                         <code class="font-mono-code text-xs font-medium text-slate-800 dark:text-slate-100 whitespace-pre leading-relaxed">${code}</code>
                         <span class="text-slate-400 group-hover:text-sky-500 transition mt-0.5" title="コピー">
@@ -1930,6 +1931,51 @@
                             </svg>
                         </button>
                     `;
+
+                    // ドラッグ＆ドロップ並び替えイベント
+                    chip.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'shape', index: idx }));
+                        requestAnimationFrame(() => chip.classList.add('opacity-40'));
+                    });
+                    chip.addEventListener('dragend', () => {
+                        chip.classList.remove('opacity-40', 'ring-2', 'ring-rose-500');
+                    });
+                    chip.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        chip.classList.add('ring-2', 'ring-rose-500');
+                    });
+                    chip.addEventListener('dragleave', () => {
+                        chip.classList.remove('ring-2', 'ring-rose-500');
+                    });
+                    chip.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        chip.classList.remove('ring-2', 'ring-rose-500');
+                        try {
+                            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                            if (data.kind !== 'shape' || data.index === idx) return;
+                            saveUndoSnapshot();
+
+                            const oldShapes = [...state.shapes];
+                            const selectedObjs = state.selectedShapeIndices.map(i => oldShapes[i]);
+                            const primaryObj = state.selectedShapeIndex !== null ? oldShapes[state.selectedShapeIndex] : null;
+
+                            const [moved] = state.shapes.splice(data.index, 1);
+                            state.shapes.splice(idx, 0, moved);
+
+                            state.selectedShapeIndices = selectedObjs
+                                .map(obj => state.shapes.indexOf(obj))
+                                .filter(i => i !== -1);
+                            state.selectedShapeIndex = primaryObj ? state.shapes.indexOf(primaryObj) : null;
+                            if (state.selectedShapeIndex === -1) state.selectedShapeIndex = null;
+
+                            updateDisplays();
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    });
+
                     chip.addEventListener('click', (e) => {
                         if (e.target.closest('.remove-shape-btn')) return;
                         state.selectedShapeIndex = idx;
@@ -1951,13 +1997,21 @@
                     historyList.appendChild(chip);
                 });
 
-                // 2. ピン留め座標一覧の描画（クリックで即コピー）
+                // 2. ピン留め座標一覧の描画（クリックで即コピー & ドラッグで並び替え）
                 state.pinnedPoints.forEach((pt, idx) => {
                     const coord = calculateCoordinate(pt.gx, pt.gy);
                     const chip = document.createElement('div');
-                    chip.title = 'クリックして座標をコピー';
-                    chip.className = 'group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:bg-rose-500/5 transition cursor-pointer';
+                    chip.draggable = true;
+                    chip.dataset.kind = 'point';
+                    chip.dataset.index = idx;
+                    chip.title = 'クリックして座標をコピー / ドラッグで並び替え';
+                    chip.className = 'group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:bg-rose-500/5 transition cursor-grab active:cursor-grabbing';
                     chip.innerHTML = `
+                        <span class="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 select-none" title="ドラッグして並び替え">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
+                            </svg>
+                        </span>
                         <span class="text-[11px] font-bold text-rose-500">#${idx + 1}</span>
                         <code class="font-mono-code text-xs font-medium">${coord.formatted}</code>
                         <span class="text-slate-400 group-hover:text-rose-500 transition" title="コピー">
@@ -1971,6 +2025,39 @@
                             </svg>
                         </button>
                     `;
+
+                    // ドラッグ＆ドロップ並び替えイベント
+                    chip.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'point', index: idx }));
+                        requestAnimationFrame(() => chip.classList.add('opacity-40'));
+                    });
+                    chip.addEventListener('dragend', () => {
+                        chip.classList.remove('opacity-40', 'ring-2', 'ring-rose-500');
+                    });
+                    chip.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        chip.classList.add('ring-2', 'ring-rose-500');
+                    });
+                    chip.addEventListener('dragleave', () => {
+                        chip.classList.remove('ring-2', 'ring-rose-500');
+                    });
+                    chip.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        chip.classList.remove('ring-2', 'ring-rose-500');
+                        try {
+                            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                            if (data.kind !== 'point' || data.index === idx) return;
+                            saveUndoSnapshot();
+                            const [moved] = state.pinnedPoints.splice(data.index, 1);
+                            state.pinnedPoints.splice(idx, 0, moved);
+                            updateDisplays();
+                        } catch (err) {
+                            console.error(err);
+                        }
+                    });
+
                     chip.addEventListener('click', (e) => {
                         if (e.target.closest('.remove-pin-btn')) return;
                         copyToClipboard(coord.formatted, `#${idx + 1} の座標をコピーしました`);
